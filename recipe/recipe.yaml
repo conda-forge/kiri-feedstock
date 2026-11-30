@@ -1,5 +1,5 @@
 context:
-  version: "0.2.2"
+  version: "0.3.0"
 
 package:
   name: kiri
@@ -7,7 +7,7 @@ package:
 
 source:
   url: https://github.com/libracoder/kiri/archive/v${{ version }}.tar.gz
-  sha256: aaa88911bdfc8e83253cefc9cfd884c3d0aa55ee9dc1f67a19b94564dde6fbbf
+  sha256: 1578cc6d023db83aed7f6d60008a93f46eb2509e894b1bc8b84853fd1186a495
 
 build:
   skip:
