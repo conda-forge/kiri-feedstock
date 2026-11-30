@@ -10,8 +10,6 @@ source:
   sha256: 1578cc6d023db83aed7f6d60008a93f46eb2509e894b1bc8b84853fd1186a495
 
 build:
-  skip:
-    - win
   number: 1
   script:
     env:
@@ -30,6 +28,9 @@ build:
           - if: osx
             # Virtualization.framework refuses to start a VM without this entitlement.
             then: /usr/bin/codesign --force --sign - --entitlements crates/kiri/kiri.entitlements "${PREFIX}/bin/kiri"
+        else:
+          - cargo auditable install -j %CPU_COUNT% --root "%LIBRARY_PREFIX%" --locked --no-track --path crates/kiri
+          - cargo auditable install -j %CPU_COUNT% --root "%LIBRARY_PREFIX%" --locked --no-track --path crates/kiri-win
 
 requirements:
   build:
@@ -46,13 +47,17 @@ tests:
         - otool -L "${PREFIX}/bin/kiri" | grep -q Virtualization.framework
         - /usr/bin/codesign -d --entitlements - --xml "${PREFIX}/bin/kiri" 2>&1 | grep -q com.apple.security.virtualization
   - script:
-      - kiri || true
+      - if: unix
+        then: kiri || true
+        else: 'kiri 2>&1 | findstr /C:"usage: kiri"'
   - package_contents:
       strict: true
       bin:
         - kiri
         - if: linux
           then: kiri-init
+        - if: win
+          then: kiri-win
 
 about:
   homepage: https://github.com/libracoder/kiri
