@@ -10,12 +10,17 @@ source:
   sha256: 1578cc6d023db83aed7f6d60008a93f46eb2509e894b1bc8b84853fd1186a495
 
 build:
-  number: 1
+  number: 2
   script:
     env:
       CARGO_PROFILE_RELEASE_STRIP: symbols
       CARGO_PROFILE_RELEASE_LTO: fat
     content:
+      - if: unix
+        # Release archives keep 0.0.0 in Cargo.toml; stamp PKG_VERSION before syncing Cargo.lock.
+        then: sed -i.bak "s/^version = \"0\.0\.0\"$/version = \"${PKG_VERSION}\"/" Cargo.toml && rm Cargo.toml.bak
+        else: powershell -NoProfile -Command "$p=(Resolve-Path Cargo.toml).Path; $q=[char]34; [IO.File]::WriteAllText($p, [IO.File]::ReadAllText($p).Replace('version = '+$q+'0.0.0'+$q, 'version = '+$q+$env:PKG_VERSION+$q))"
+      - cargo update --workspace
       - if: osx
         # objc2 looks up classes via objc_getClass, so -dead_strip_dylibs drops Virtualization/AppKit/WebKit/Foundation.
         then: export CARGO_BUILD_RUSTFLAGS="${CARGO_BUILD_RUSTFLAGS//-C link-arg=-Wl,-dead_strip_dylibs/}"
@@ -47,9 +52,10 @@ tests:
         - otool -L "${PREFIX}/bin/kiri" | grep -q Virtualization.framework
         - /usr/bin/codesign -d --entitlements - --xml "${PREFIX}/bin/kiri" 2>&1 | grep -q com.apple.security.virtualization
   - script:
+      - kiri --version
       - if: unix
-        then: kiri || true
-        else: 'kiri 2>&1 | findstr /C:"usage: kiri"'
+        then: test "$(kiri --version)" = "kiri ${PKG_VERSION}"
+        else: 'kiri --version | findstr /C:"kiri %PKG_VERSION%"'
   - package_contents:
       strict: true
       bin:
