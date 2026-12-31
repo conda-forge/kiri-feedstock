@@ -1,5 +1,5 @@
 context:
-  version: "0.3.0"
+  version: "0.4.0"
 
 package:
   name: kiri
@@ -7,10 +7,10 @@ package:
 
 source:
   url: https://github.com/libracoder/kiri/archive/v${{ version }}.tar.gz
-  sha256: 1578cc6d023db83aed7f6d60008a93f46eb2509e894b1bc8b84853fd1186a495
+  sha256: b95e8cfdb632bf238fd7174929c024625ea7325f9b5f3b35a396e1fd36e8831d
 
 build:
-  number: 2
+  number: 0
   script:
     env:
       CARGO_PROFILE_RELEASE_STRIP: symbols
